@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deck the Ball Drop, host view</title>
+<meta name="theme-color" content="#05100C">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../favicon.ico">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap">
+<style>
+:root{
+  --emerald:#05100C; --emerald2:#081811; --emerald3:#0C2219;
+  --night2:#070B14; --night3:#0D1322;
+  --hair:#2E4238; --hairn:#1E2740;
+  --cream:#F4EFE3;
+  --gold:#D9B778; --gold2:#F2DCA8; --gold3:#9A7C44;
+  --jade:#4F8F6C; --ice:#9FD2E2; --rose:#C87B7B;
+  --dim:#9FA79A; --faint:#6E7668;
+  --display:"Bodoni Moda",Didot,Georgia,"Times New Roman",serif;
+  --body:Jost,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:var(--emerald);color:var(--cream);
+  font-family:var(--body);font-weight:300;font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));
+}
+.wrap{
+  max-width:580px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+img{max-width:100%}
+
+/* ---- header ---- */
+header{padding-block:30px 22px;text-align:center;border-bottom:1px solid var(--hair)}
+.kicker{
+  font-size:.62rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--gold3);margin:0 0 12px
+}
+h1{
+  font-family:var(--display);font-weight:400;font-style:italic;
+  font-size:clamp(1.7rem,8vw,2.3rem);line-height:1.1;margin:0;
+  color:var(--gold2);text-wrap:balance
+}
+.when{margin:12px 0 0;font-size:.86rem;color:var(--dim)}
+.asof{margin:8px 0 0;font-size:.72rem;color:var(--faint);letter-spacing:.04em}
+
+/* ---- hero numbers ---- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair);
+  border:1px solid var(--hair);margin-block:26px}
+.tile{background:var(--emerald2);padding:16px 10px;text-align:center;min-width:0}
+.tile b{
+  display:block;font-family:var(--display);font-weight:400;
+  font-size:clamp(1.6rem,9vw,2.1rem);line-height:1;color:var(--gold2)
+}
+.tile span{
+  display:block;margin-top:8px;font-size:.6rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--faint);line-height:1.4
+}
+.tile.quiet b{color:var(--dim)}
+
+/* ---- alert band ---- */
+.alerts{margin-block:0 26px;display:flex;flex-direction:column;gap:10px}
+.alert{
+  border:1px solid var(--gold3);border-left-width:3px;
+  background:var(--emerald3);padding:13px 15px;font-size:.88rem;color:var(--cream)
+}
+.alert b{color:var(--gold2);font-weight:500}
+.alert.calm{border-color:var(--hair);background:var(--emerald2);color:var(--dim)}
+.alert.calm b{color:var(--jade)}
+
+/* ---- sections ---- */
+section{padding-block:26px;border-top:1px solid var(--hair)}
+h2{
+  font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--gold3);margin:0 0 4px;font-weight:400
+}
+.sub{margin:0 0 18px;font-size:.8rem;color:var(--faint)}
+
+.chasenames{
+  margin:0;border:1px solid var(--gold3);border-left-width:3px;
+  background:var(--emerald3);padding:14px 15px;
+  font-size:.95rem;color:var(--cream);line-height:1.65
+}
+
+/* ---- household rows ---- */
+.rows{display:flex;flex-direction:column;gap:1px;background:var(--hair);
+  border:1px solid var(--hair)}
+.row{background:var(--emerald2);padding:14px 15px;min-width:0}
+.row.out{background:#0A0D0C}
+.row.silent{background:#061009}
+.rowtop{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.who{font-size:.97rem;color:var(--cream);min-width:0;flex:1 1 auto}
+.pip{
+  flex:0 0 auto;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;
+  padding:3px 8px;border:1px solid currentColor;line-height:1.5
+}
+.pip.yes{color:var(--jade)}
+.pip.no{color:var(--rose)}
+.pip.wait{color:var(--gold3)}
+.detail{margin:7px 0 0;font-size:.82rem;color:var(--dim)}
+.detail em{font-style:normal;color:var(--gold)}
+.kidline{margin:5px 0 0;font-size:.78rem;color:var(--faint)}
+.flag{margin:7px 0 0;font-size:.8rem;color:var(--gold2)}
+
+/* ---- food board ---- */
+.course{border:1px solid var(--hair);background:var(--emerald2);padding:14px 15px;min-width:0}
+.course + .course{margin-top:10px}
+.coursetop{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.coursename{font-family:var(--display);font-size:1.1rem;color:var(--gold2)}
+.count{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  text-align:right;flex:0 0 auto}
+.count.full{color:var(--jade)}
+.dishes{margin:11px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.dishes li{font-size:.86rem;color:var(--cream);min-width:0}
+.dishes li span{display:block;font-size:.74rem;color:var(--faint);margin-top:1px}
+.empty{margin:10px 0 0;font-size:.82rem;color:var(--faint);font-style:italic}
+
+/* ---- wheel ---- */
+.wheelbox{border:1px solid var(--gold3);background:var(--night2);padding:18px 16px}
+.wheelstate{font-family:var(--display);font-size:1.15rem;color:var(--gold2);margin:0}
+.wheelbox p{margin:9px 0 0;font-size:.85rem;color:#9AA2B6}
+.wheelbox p.names{color:var(--cream)}
+
+/* ---- footer ---- */
+footer{padding-block:28px 0;border-top:1px solid var(--hair);text-align:center}
+.refresh{
+  font-family:var(--body);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+  background:none;border:1px solid var(--gold3);color:var(--gold);
+  padding:11px 20px;cursor:pointer;min-height:44px
+}
+.refresh:active{background:var(--emerald3)}
+.links{margin:16px 0 0;font-size:.78rem;color:var(--faint)}
+.links a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold3)}
+.note{margin:14px 0 0;font-size:.72rem;color:var(--faint);line-height:1.6}
+.err{border:1px solid var(--rose);background:#140A0A;padding:14px 15px;
+  font-size:.86rem;color:#E8C9C9;margin-block:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Host view</p>
+    <h1>Deck the Ball Drop</h1>
+    <p class="when" id="when">Thursday 31 December, seven in the evening</p>
+    <p class="asof" id="asof">Reading the list</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><b id="tPeople">&middot;</b><span>At the house</span></div>
+    <div class="tile"><b id="tIn">&middot;</b><span>Houses in</span></div>
+    <div class="tile quiet"><b id="tWait">&middot;</b><span>Still quiet</span></div>
+  </div>
+
+  <div class="alerts" id="alerts"></div>
+  <div class="err" id="err" hidden></div>
+
+  <section id="chaseSec" hidden>
+    <h2>Still owed</h2>
+    <p class="sub" id="chaseSub"></p>
+    <p class="chasenames" id="chase"></p>
+  </section>
+
+  <section>
+    <h2>Everybody</h2>
+    <p class="sub">One reply covers a whole household.</p>
+    <div class="rows" id="houses"></div>
+  </section>
+
+  <section>
+    <h2>The food board</h2>
+    <p class="sub" id="foodSub"></p>
+    <div id="food"></div>
+  </section>
+
+  <section>
+    <h2>The children's wheel</h2>
+    <p class="sub">Secret Santa, drawn once each and kept.</p>
+    <div class="wheelbox">
+      <p class="wheelstate" id="wState">&middot;</p>
+      <p id="wLine"></p>
+      <p class="names" id="wNames"></p>
+    </div>
+  </section>
+
+  <footer>
+    <button class="refresh" type="button" id="refresh">Read it again</button>
+    <p class="links">
+      <a href="../">The invitation</a> &nbsp;&middot;&nbsp; <a href="../wheel/">The wheel</a>
+    </p>
+    <p class="note">
+      This page is unlisted, not locked. Anyone with the link can read the guest list,
+      so keep it out of the group chat.
+    </p>
+  </footer>
+
+</div>
+
+<script>
+var API = 'https://anmatvjnskcbgsosxwol.supabase.co/functions/v1/nye-rsvp';
+var PARTY = new Date(2026, 11, 31, 19, 0, 0);
+var REPLIES_DUE = new Date(2026, 11, 14, 23, 59, 0);
+/* Craig, Mason and Sutton are not on the guest list and are definitely coming. */
+var OUR_ADULTS = 2;
+
+function byId(id){ return document.getElementById(id) }
+function esc(v){
+  return String(v == null ? '' : v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many) }
+function listOf(xs){
+  if(xs.length <= 1) return xs[0] || '';
+  return xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+}
+function daysTo(d){
+  var a = new Date(); a.setHours(0,0,0,0);
+  var b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((b - a) / 86400000);
+}
+function clock(){
+  var d = new Date(), h = d.getHours(), m = d.getMinutes();
+  var ampm = h >= 12 ? 'pm' : 'am', hh = h % 12; if(hh === 0) hh = 12;
+  return hh + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+}
+
+function paint(d){
+  byId('err').hidden = true;
+
+  var t = d.totals;
+  var ourKids = (d.ours || []).length;
+  var people = t.adults + t.kids + OUR_ADULTS + ourKids;
+
+  byId('tPeople').textContent = people;
+  byId('tIn').textContent = t.housesIn;
+  byId('tWait').textContent = t.housesSilent;
+
+  var away = daysTo(PARTY), due = daysTo(REPLIES_DUE);
+  byId('when').textContent = 'Thursday 31 December, seven in the evening'
+    + (away > 0 ? '  ·  ' + plural(away, 'day', 'days') + ' away' : '');
+  byId('asof').textContent = 'As of ' + clock();
+
+  /* ---- alerts, only the ones that are true ---- */
+  var A = [];
+  var missing = d.households.filter(function(h){ return h.missingNames > 0 });
+  if(missing.length){
+    A.push(['',
+      missing.map(function(h){
+        var got = h.children.length;
+        return '<b>' + esc(h.name) + '</b> said ' + plural(h.kids, 'child', 'children')
+          + (got ? ' but only ' + plural(got, 'name', 'names') + ' reached the wheel. '
+                 : ' but no names reached the wheel. ')
+          + (h.missingNames === 1
+              ? 'One child cannot draw until that name is added.'
+              : h.missingNames + ' children cannot draw until those names are added.');
+      }).join('<br><br>')]);
+  }
+  var shut = d.kinds.filter(function(k){ return k.left === 0 });
+  if(shut.length){
+    A.push(['calm', 'Closed to new claims: <b>'
+      + esc(shut.map(function(k){ return k.label.toLowerCase() + 's' }).join(', '))
+      + '</b>. Everything else is still open.']);
+  }
+  if(t.housesSilent > 0 && due >= 0){
+    A.push([due <= 3 ? '' : 'calm',
+      'Replies are due <b>Monday 14 December</b>, '
+      + (due === 0 ? 'which is today' : plural(due, 'day', 'days') + ' from now')
+      + '. ' + plural(t.housesSilent, 'household', 'households') + ' still to answer. '
+      + 'The wheel cannot draw a fair set until they do.']);
+  }
+  if(t.housesSilent > 0 && due < 0 && !d.wheel.open){
+    A.push(['', plural(t.housesSilent, 'household', 'households')
+      + ' never answered and the wheel opens <b>' + esc(d.wheel.opensOn)
+      + '</b>. Chase them or count them out.']);
+  }
+  if(d.wheel.open && d.wheel.drawn < d.wheel.total){
+    A.push(['calm', 'The wheel is open. <b>'
+      + (d.wheel.total - d.wheel.drawn) + '</b> of ' + d.wheel.total
+      + ' children still to spin.']);
+  }
+  if(!A.length){
+    A.push(['calm', 'Nothing needs you. <b>Everything is in order.</b>']);
+  }
+  byId('alerts').innerHTML = A.map(function(a){
+    return '<div class="alert' + (a[0] ? ' ' + a[0] : '') + '">' + a[1] + '</div>';
+  }).join('');
+
+  /* ---- the chase list ---- */
+  var quiet = d.households.filter(function(h){ return h.going === null });
+  byId('chaseSec').hidden = quiet.length === 0;
+  if(quiet.length){
+    byId('chaseSub').textContent = due >= 0
+      ? 'Nothing from these yet. Due Monday 14 December.'
+      : 'Nothing from these, and the date has passed.';
+    byId('chase').textContent = listOf(quiet.map(function(h){ return h.name })) + '.';
+  }
+
+  /* ---- everybody ---- */
+  var order = { yes: 0, no: 2 };
+  var sorted = d.households.slice().sort(function(a, b){
+    var pa = a.going === null ? 1 : order[a.going], pb = b.going === null ? 1 : order[b.going];
+    return pa - pb || a.name.localeCompare(b.name);
+  });
+  byId('houses').innerHTML = sorted.map(function(h){
+    var pip = h.going === 'yes' ? '<span class="pip yes">Coming</span>'
+            : h.going === 'no'  ? '<span class="pip no">Cannot</span>'
+            :                     '<span class="pip wait">No reply</span>';
+    var cls = h.going === 'yes' ? '' : h.going === 'no' ? ' out' : ' silent';
+    var out = '<div class="row' + cls + '"><div class="rowtop">'
+      + '<span class="who">' + esc(h.name) + '</span>' + pip + '</div>';
+
+    if(h.going === 'yes'){
+      var bits = [];
+      if(h.adults) bits.push(plural(h.adults, 'adult', 'adults'));
+      if(h.kids) bits.push(plural(h.kids, 'child', 'children'));
+      out += '<p class="detail">' + esc(bits.join(' and '))
+        + (h.by ? ', answered by ' + esc(h.by) : '');
+      if(h.dishes.length){
+        out += '. Bringing ' + h.dishes.map(function(x){
+          return '<em>' + esc(x.dish) + '</em>';
+        }).join(' and ');
+      } else {
+        out += '. Bringing nothing';
+      }
+      out += '.</p>';
+      if(h.children.length){
+        out += '<p class="kidline">On the wheel: ' + esc(listOf(h.children.map(function(k){
+          return k.name + (k.drawn ? ' (drawn)' : '');
+        }))) + '</p>';
+      }
+      if(h.missingNames > 0){
+        out += '<p class="flag">' + (h.missingNames === 1
+          ? 'One child still needs a name on the wheel.'
+          : h.missingNames + ' children still need names on the wheel.') + '</p>';
+      }
+    } else if(h.going === 'no'){
+      out += '<p class="detail">Cannot make it'
+        + (h.by ? ', from ' + esc(h.by) : '') + '.</p>';
+    }
+    return out + '</div>';
+  }).join('');
+
+  /* ---- the food board ---- */
+  var claimed = 0, openings = 0;
+  d.kinds.forEach(function(k){ claimed += k.taken; openings += k.openings });
+  byId('foodSub').textContent = claimed + ' of ' + openings
+    + ' openings taken. Two dishes per household, and a course shuts when it is full.';
+  byId('food').innerHTML = d.kinds.map(function(k){
+    var out = '<div class="course"><div class="coursetop">'
+      + '<span class="coursename">' + esc(k.label) + 's</span>'
+      + '<span class="count' + (k.left === 0 ? ' full' : '') + '">'
+      + (k.left === 0 ? 'All ' + k.openings + ' taken' : k.left + ' of ' + k.openings + ' open')
+      + '</span></div>';
+    if(k.dishes.length){
+      out += '<ul class="dishes">' + k.dishes.map(function(x){
+        return '<li>' + esc(x.dish) + '<span>' + esc(x.by) + '</span></li>';
+      }).join('') + '</ul>';
+    } else {
+      out += '<p class="empty">Nobody yet.</p>';
+    }
+    return out + '</div>';
+  }).join('');
+
+  /* ---- the wheel ---- */
+  var w = d.wheel;
+  byId('wState').textContent = w.open
+    ? (w.drawn >= w.total && w.total > 0 ? 'Every child has drawn' : 'Open for spinning')
+    : 'Shut until ' + w.opensOn;
+  byId('wLine').textContent = w.total === 0
+    ? 'No children on it yet.'
+    : plural(w.total, 'child', 'children') + ' on the wheel, ' + w.drawn + ' drawn'
+      + (w.assigned ? ', the draw is made' : ', the draw is not made yet') + '.';
+  var names = [];
+  d.households.forEach(function(h){
+    h.children.forEach(function(k){ names.push(k.name) });
+  });
+  (d.ours || []).forEach(function(k){ names.push(k.name) });
+  names.sort();
+  byId('wNames').textContent = names.length ? listOf(names) + '.' : '';
+}
+
+function load(){
+  byId('asof').textContent = 'Reading the list';
+  fetch(API + '?host=1&t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){
+      if(!r.ok) throw new Error('The list came back as ' + r.status);
+      return r.json();
+    })
+    .then(paint)
+    .catch(function(e){
+      var box = byId('err');
+      box.hidden = false;
+      box.textContent = 'Could not read the list just now. ' + e.message
+        + ' Everything guests have sent is still saved. Try again in a minute.';
+      byId('asof').textContent = 'Could not read it at ' + clock();
+    });
+}
+
+byId('refresh').addEventListener('click', load);
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) load();
+});
+setInterval(function(){ if(!document.hidden) load() }, 60000);
+load();
+</script>
+</body>
+</html>
