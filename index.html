@@ -288,6 +288,13 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--gold3);outline-
   font-family:var(--body);font-weight:300;line-height:1.5}
 @media (max-width:460px){.row{grid-template-columns:1fr;gap:6px}}
 
+/* The browser's own rule for the hidden attribute is display:none, but any
+   rule written here outranks it, and .field sets display:flex. So every
+   field marked hidden was showing anyway: the Replying picker sat there
+   empty before a household had been chosen, and the dish box appeared
+   before a course was picked. This puts the attribute back in charge. */
+[hidden]{display:none!important}
+
 footer{background:#020408;border-top:1px solid var(--hairn)}
 footer > .wrap{padding-block:46px calc(52px + env(safe-area-inset-bottom,0px));
   text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -538,7 +545,7 @@ footer p{color:#6E7688;font-size:.86rem;letter-spacing:.06em;line-height:1.8}
           <legend>Will you join us</legend>
           <div class="going" id="going">
             <button type="button" data-g="yes" aria-pressed="false">Yes<small>With pleasure</small></button>
-            <button type="button" data-g="maybe" aria-pressed="false">Perhaps<small>Ask again</small></button>
+            <button type="button" data-g="maybe" aria-pressed="false">Perhaps<small>Pencil us in</small></button>
             <button type="button" data-g="no" aria-pressed="false">No<small>Not this year</small></button>
           </div>
         </fieldset>
