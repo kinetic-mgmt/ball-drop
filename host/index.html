@@ -275,7 +275,7 @@ function paint(d){
   }
   if(t.housesSilent > 0 && due >= 0){
     A.push([due <= 3 ? '' : 'calm',
-      'Replies are due <b>Monday 14 December</b>, '
+      'Replies close <b>9:30am, Tuesday 15 December</b>, '
       + (due === 0 ? 'which is today' : plural(due, 'day', 'days') + ' from now')
       + '. ' + plural(t.housesSilent, 'household', 'households') + ' still to answer. '
       + 'The wheel cannot draw a fair set until they do.']);
@@ -302,7 +302,7 @@ function paint(d){
   byId('chaseSec').hidden = quiet.length === 0;
   if(quiet.length){
     byId('chaseSub').textContent = due >= 0
-      ? 'Nothing from these yet. Due Monday 14 December.'
+      ? 'Nothing from these yet. Due 9:30am, Tuesday 15 December.'
       : 'Nothing from these, and the date has passed.';
     byId('chase').textContent = listOf(quiet.map(function(h){ return h.name })) + '.';
   }
