@@ -320,7 +320,10 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     byId('go').disabled = false;
     byId('go').textContent = k.drawn ? 'Show my name again' : 'Spin the wheel';
     spun = 0;
-    byId('wheel').className = 'wheel';
+    /* setAttribute, not className. The wheel is an <svg>, and on an SVG
+       element className is a read only SVGAnimatedString object, so an
+       assignment to it is swallowed without an error. */
+    byId('wheel').setAttribute('class', 'wheel');
     byId('wheel').style.transform = 'rotate(0deg)';
     buildWheel();
     show('spin');
@@ -348,13 +351,25 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
         spun += 10;
         var angle = spun * 360 - (i * step + step / 2);
         var w = byId('wheel');
-        w.className = 'wheel turning';
+        /* An <svg> element's className is a read only SVGAnimatedString, so
+           assigning a string to it does nothing at all and throws nothing
+           either. For months the turning class never landed, the wheel
+           jumped straight to its final angle in one frame, and the child sat
+           looking at a stopped wheel until the name appeared. */
+        w.setAttribute('class', 'wheel turning');
         /* a frame to let the class land before the transform changes */
         requestAnimationFrame(function(){
           requestAnimationFrame(function(){ w.style.transform = 'rotate(' + angle + 'deg)' });
         });
 
-        setTimeout(function(){
+        /* Wait for the wheel itself to stop, not for a number typed in here.
+           A phone set to limit animation gets a half second spin, and should
+           not then stare at a stopped wheel for nine seconds. The timeout is
+           only a safety net for a browser that never sends the event. */
+        var shown = false;
+        function reveal(){
+          if(shown) return;
+          shown = true;
           byId('got').textContent = res.name;
           byId('savedline').textContent = res.again ? 'Saved earlier' : 'Saved';
           byId('donenote').textContent = res.again
@@ -364,7 +379,11 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
           drawNames();
           show('done');
           turning = false;
-        }, 9200);
+        }
+        w.addEventListener('transitionend', function(e){
+          if(e.propertyName === 'transform') reveal();
+        }, { once: true });
+        setTimeout(reveal, 11000);
       })
       .catch(function(e){
         turning = false;
