@@ -379,32 +379,81 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   byId('next').addEventListener('click', function(){ byId('pickerr').hidden = true; show('pick') });
 
   /* ---------- start ---------- */
-  (DEMO ? Promise.resolve({ open: true, children: DEMO_KIDS.map(function(k){
-            return { slug:k.slug, name:k.name, household:k.household, drawn:false } }) })
-        : fetch(API + '?wheel=1', {cache:'no-store'}).then(function(r){ return r.json() }))
-    .then(function(state){
-      if(DEMO) byId('rehearsal').hidden = false;
-      KIDS = state.children || [];
-      if(!state.open){
-        byId('shutline').textContent =
-          'The wheel opens on ' + (state.opensOn || 'the fifteenth of December') +
-          '. Everybody has to be on it before a single name comes out, so come back then.';
-        show('shut');
-        return;
-      }
-      if(KIDS.length < 2){
-        byId('shutline').textContent =
-          'Not everybody has replied yet, so there is nobody to draw. Come back soon.';
-        show('shut');
-        return;
-      }
-      drawNames();
-      show('pick');
-    })
+  /*
+     The shut screen waits for ten o'clock by itself.
+
+     The page used to ask the server once, when it loaded, and then sit
+     there. A child who opened this at ten to ten got the come back later
+     screen and kept it past ten, because nothing ever asked again. The
+     only way out was a grown up knowing to reload, which is exactly the
+     grown up who is making coffee.
+
+     So while the shut screen is up it asks again every thirty seconds,
+     and the moment the answer comes back open it slides into the wheel on
+     its own. Nobody has to be holding the phone at ten, and nobody has to
+     know to refresh.
+
+     It only asks while the page is actually on screen. A phone face down
+     on a counter asks nothing, and asks once the moment it is picked up
+     again, which is both kinder to the battery and the case that matters:
+     the child who opened it early and came back after breakfast.
+  */
+  var watching = null;
+
+  function ask(){
+    return DEMO
+      ? Promise.resolve({ open: true, children: DEMO_KIDS.map(function(k){
+          return { slug:k.slug, name:k.name, household:k.household, drawn:false } }) })
+      : fetch(API + '?wheel=1', {cache:'no-store'}).then(function(r){ return r.json() });
+  }
+
+  function watch(){ if(!watching && !DEMO) watching = setInterval(recheck, 30000); }
+  function stopWatching(){ if(watching){ clearInterval(watching); watching = null } }
+
+  function recheck(){
+    if(document.hidden) return;
+    /* A check that fails changes nothing on screen. The message already up
+       is still true, and the next check is thirty seconds away. */
+    ask().then(apply).catch(function(){});
+  }
+
+  function apply(state){
+    if(DEMO) byId('rehearsal').hidden = false;
+    KIDS = state.children || [];
+    if(!state.open){
+      byId('shutline').textContent =
+        'The wheel opens on ' + (state.opensOn || 'the fifteenth of December') +
+        '. Everybody has to be on it before a single name comes out. Leave this ' +
+        'page open and it will start by itself.';
+      show('shut');
+      watch();
+      return;
+    }
+    if(KIDS.length < 2){
+      byId('shutline').textContent =
+        'Not everybody has replied yet, so there is nobody to draw. Leave this ' +
+        'page open and it will start by itself.';
+      show('shut');
+      watch();
+      return;
+    }
+    stopWatching();
+    drawNames();
+    show('pick');
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && watching) recheck();
+  });
+
+  ask()
+    .then(apply)
     .catch(function(){
       byId('shutline').textContent =
-        'The wheel could not load. Check the signal and pull the page down to try again.';
+        'The wheel could not load. Check the signal. This page keeps trying on ' +
+        'its own, so you can leave it open.';
       show('shut');
+      watch();
     });
 })();
 </script>
