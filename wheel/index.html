@@ -219,6 +219,11 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     {slug:'d9', name:'Nell',   household:'five'}
   ];
   var demoDraw = null;
+  /* Who has spun in this rehearsal. The server keeps the same thing in
+     revealed_at, and the rehearsal has to keep it too: a rehearsal that
+     behaves differently from the real thing is worse than none, because it
+     sends you off to fix something that was never broken. */
+  var demoRevealed = {};
 
   /* The same single cycle the server uses: shuffle, give to the next one
      along, throw the shuffle away if it pairs a household with itself. */
@@ -243,9 +248,10 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
 
   function demoSpin(slug){
     if(!demoDraw) demoDraw = demoBuild();
-    var already = me && me.drawn;
+    var already = !!demoRevealed[slug];
     var got = DEMO_KIDS.filter(function(k){ return k.slug === demoDraw[slug] })[0];
-    return Promise.resolve({ you: me.name, name: got.name, again: !!already });
+    demoRevealed[slug] = true;
+    return Promise.resolve({ you: me.name, name: got.name, again: already });
   }
 
   var byId = function(i){ return document.getElementById(i) };
@@ -459,8 +465,15 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
 
   function ask(){
     if(DEMO){
+      /* Work out taken the same way the server does: a child is taken once
+         the child buying for her has spun. */
+      var dtaken = {};
+      if(demoDraw){
+        Object.keys(demoRevealed).forEach(function(r){ dtaken[demoDraw[r]] = true });
+      }
       var d = DEMO_KIDS.map(function(k){
-        return { slug:k.slug, name:k.name, household:k.household, drawn:false } });
+        return { slug:k.slug, name:k.name, household:k.household,
+                 drawn: !!demoRevealed[k.slug], taken: !!dtaken[k.slug] } });
       /* A rehearsal belongs to nobody, so every pretend child is pressable. */
       return Promise.resolve({ open: true, children: d, mine: d, badKey: false });
     }
