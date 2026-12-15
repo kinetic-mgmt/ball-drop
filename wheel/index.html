@@ -89,7 +89,7 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
 .wheel{width:100%;height:100%;display:block;
   transform:rotate(0deg);transform-origin:50% 50%;
   filter:drop-shadow(0 16px 36px rgba(0,0,0,.55))}
-.wheel.turning{transition:transform 5.2s cubic-bezier(.16,.74,.12,1)}
+.wheel.turning{transition:transform 9s cubic-bezier(.12,.66,.08,1)}
 @media (prefers-reduced-motion: reduce){
   .wheel.turning{transition:transform .5s ease-out}
 }
@@ -343,7 +343,9 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
 
         var step = 360 / segs.length;
         /* land the middle of that wedge under the pointer at the top */
-        spun += 6;
+        /* Ten whole turns, not six. It spends longer fast at the top and
+           longer crawling at the end, which is the part a child watches. */
+        spun += 10;
         var angle = spun * 360 - (i * step + step / 2);
         var w = byId('wheel');
         w.className = 'wheel turning';
@@ -362,7 +364,7 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
           drawNames();
           show('done');
           turning = false;
-        }, 5400);
+        }, 9200);
       })
       .catch(function(e){
         turning = false;
