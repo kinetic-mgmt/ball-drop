@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Page</title>
+<meta name="description" content="Your family's page for Deck the Ball Drop, Thursday 31 December.">
+<meta name="theme-color" content="#05100C">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* One family's own page. Same emerald and gold as the invitation.
+
+   Everything on it belongs to the household whose key is in the link. No
+   other family's reply appears here, no headcount for the night, and never
+   a pairing: who a child is buying for exists only on that child's spin. */
+:root{
+  --emerald:#05100C; --emerald2:#081811; --emerald3:#0C2219;
+  --hair:#2E4238; --cream:#F4EFE3;
+  --gold:#D9B778; --gold2:#F2DCA8; --gold3:#9A7C44;
+  --jade:#4F8F6C; --dim:#9FA79A; --faint:#6E7668;
+  --display:"Bodoni Moda",Didot,Georgia,"Times New Roman",serif;
+  --body:Jost,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:
+    radial-gradient(130% 80% at 50% 0%,rgba(217,183,120,.08) 0%,transparent 60%),
+    var(--emerald);
+  color:var(--cream);font:300 17px/1.6 var(--body);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-block:calc(26px + env(safe-area-inset-top,0px)) calc(44px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+h1,h2{margin:0;font-weight:400;text-wrap:balance}
+p{margin:0}
+.sc{font:500 .66rem/1.2 var(--body);letter-spacing:.34em;text-transform:uppercase;
+  color:var(--gold3)}
+.foil{background-image:linear-gradient(104deg,#A9854A 0%,#D9B778 18%,#F7E6BE 38%,
+    #D9B778 56%,#B9924F 74%,#EBD49E 92%,#C9A260 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .foil{background-image:none;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+}
+h1{font-family:var(--display);font-size:clamp(1.9rem,8vw,2.7rem);line-height:1.06}
+.lede{color:var(--dim);max-width:36ch;font-size:.98rem}
+.fleuron{display:flex;align-items:center;gap:13px;justify-content:center;width:100%;max-width:230px}
+.fleuron i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold3))}
+.fleuron i:last-child{background:linear-gradient(90deg,var(--gold3),transparent)}
+.fleuron s{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);
+  flex:0 0 auto;text-decoration:none}
+
+.card{width:100%;border:1px solid var(--hair);border-radius:3px;
+  background:var(--emerald2);padding:20px 18px;display:flex;flex-direction:column;
+  gap:12px;align-items:center}
+.card h2{font-family:var(--display);font-size:1.25rem}
+.rows{width:100%;display:flex;flex-direction:column;gap:9px}
+.row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;
+  border-bottom:1px dotted var(--hair);padding-bottom:8px;text-align:left}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row b{font:500 .64rem/1.3 var(--body);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--gold3);flex:0 0 auto}
+.row span{color:var(--cream);font-size:.97rem;min-width:0;word-break:break-word;text-align:right}
+.kids{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.kid{border:1px solid var(--hair);border-radius:3px;padding:9px 13px;
+  font:400 1.02rem var(--display);color:var(--cream);background:var(--emerald3)}
+.kid.done{border-color:var(--jade);color:var(--dim)}
+.kid i{display:block;font:300 .58rem/1.4 var(--body);letter-spacing:.18em;
+  text-transform:uppercase;color:var(--jade);font-style:normal}
+a.go{display:block;width:100%;text-align:center;text-decoration:none;
+  background:var(--gold);color:#13100A;border:1px solid var(--gold);border-radius:3px;
+  font:500 .78rem var(--body);letter-spacing:.24em;text-transform:uppercase;
+  padding:19px 14px}
+a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.shutbtn{display:block;width:100%;text-align:center;border:1px solid var(--hair);
+  border-radius:3px;color:var(--faint);background:var(--emerald3);
+  font:500 .72rem var(--body);letter-spacing:.2em;text-transform:uppercase;
+  padding:19px 14px}
+.note{color:var(--faint);font-size:.84rem;max-width:40ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="sc">Deck the Ball Drop</p>
+  <h1 class="foil" id="hello">Welcome</h1>
+  <div class="fleuron"><i></i><s></s><i></i></div>
+  <p class="lede" id="lede">Finding your page.</p>
+
+  <section class="card" id="youcard" hidden>
+    <h2>Your night</h2>
+    <div class="rows" id="yourows"></div>
+  </section>
+
+  <section class="card" id="kidcard" hidden>
+    <h2>Your children</h2>
+    <div class="kids" id="kids"></div>
+    <div id="wheelslot" style="width:100%"></div>
+    <p class="note" id="wheelnote"></p>
+  </section>
+
+  <section class="card" id="shortcard" hidden>
+    <h2>What the table is still short of</h2>
+    <div class="rows" id="shortrows"></div>
+    <p class="note" id="shortnote"></p>
+  </section>
+
+  <p class="note">Thursday 31 December, 7 in the evening. 6901 East Bayshore Road.</p>
+</div>
+
+<script>
+(function(){
+  var API = 'https://anmatvjnskcbgsosxwol.supabase.co/functions/v1/nye-rsvp';
+  function byId(id){ return document.getElementById(id) }
+
+  /* The key the family's link carries. It names the household and nothing
+     more: the page shows this family's own reply and children, never
+     anybody else's, and never a pairing. */
+  var KEY = (function(){
+    var m = location.search.match(/[?&]k=([A-Za-z0-9]+)/);
+    return m ? m[1] : '';
+  })();
+
+  var watching = null;
+
+  function row(host, label, value){
+    var d = document.createElement('div'); d.className = 'row';
+    var b = document.createElement('b'); b.textContent = label;
+    var s = document.createElement('span'); s.textContent = value;
+    d.appendChild(b); d.appendChild(s); host.appendChild(d);
+  }
+
+  function ask(){
+    return fetch(API + '?family=1&k=' + encodeURIComponent(KEY), {cache:'no-store'})
+      .then(function(r){ return r.json() });
+  }
+
+  function apply(s){
+    if(s.badKey){
+      byId('hello').textContent = 'This link is not quite right';
+      byId('lede').textContent =
+        'Text Craig and he will send your family the right one. Every family ' +
+        'has their own, which is how the wheel knows to show your children ' +
+        'and nobody else’s.';
+      return;
+    }
+
+    byId('hello').textContent = 'Welcome, ' + s.name;
+
+    /* Your night */
+    var yr = byId('yourows'); yr.textContent = '';
+    if(s.going === 'yes'){
+      byId('lede').textContent = 'You are in. Here is everything in one place.';
+      var who = [];
+      if(s.adults) who.push(s.adults + (s.adults === 1 ? ' grown up' : ' grown ups'));
+      if(s.kids) who.push(s.kids + (s.kids === 1 ? ' child' : ' children'));
+      if(who.length) row(yr, 'Coming', who.join(' and '));
+      if(s.dishes && s.dishes.length){
+        s.dishes.forEach(function(d){ row(yr, d.label, d.dish) });
+      } else {
+        row(yr, 'Bringing', 'Nothing claimed yet');
+      }
+      byId('youcard').hidden = false;
+    } else if(s.going === 'no'){
+      byId('lede').textContent = 'You have let us know you cannot make it. We will miss you.';
+    } else {
+      byId('lede').textContent = 'Here is everything in one place.';
+    }
+
+    /* Your children and the wheel */
+    if(s.children && s.children.length){
+      var kh = byId('kids'); kh.textContent = '';
+      s.children.forEach(function(k){
+        var d = document.createElement('div');
+        d.className = 'kid' + (k.drawn ? ' done' : '');
+        d.appendChild(document.createTextNode(k.name));
+        if(k.drawn){
+          var i = document.createElement('i');
+          i.textContent = 'Already spun';
+          d.appendChild(i);
+        }
+        kh.appendChild(d);
+      });
+
+      var slot = byId('wheelslot'); slot.textContent = '';
+      if(s.wheelOpen){
+        var a = document.createElement('a');
+        a.className = 'go';
+        a.href = '../wheel/?k=' + encodeURIComponent(KEY);
+        a.textContent = 'Go to the wheel';
+        slot.appendChild(a);
+        byId('wheelnote').textContent =
+          'One spin each. It saves the moment it stops, and tapping again ' +
+          'shows the same name, never a new one.';
+        stopWatching();
+      } else {
+        var p = document.createElement('div');
+        p.className = 'shutbtn';
+        p.textContent = 'The wheel opens at 10';
+        slot.appendChild(p);
+        byId('wheelnote').textContent =
+          'It makes one draw for all the children at once, which is why it ' +
+          'waits for 10. Leave this page open and the button turns gold by ' +
+          'itself, with nothing to tap and nothing to refresh.';
+        watch();
+      }
+      byId('kidcard').hidden = false;
+    }
+
+    /* Where the table still needs help */
+    if(s.going === 'yes' && s.short && s.short.length){
+      var sr = byId('shortrows'); sr.textContent = '';
+      s.short.forEach(function(k){
+        row(sr, k.label, k.left + (k.left === 1 ? ' opening' : ' openings'));
+      });
+      byId('shortnote').textContent = s.repliesClosed
+        ? 'The reply card is closed now, so text Craig if you want to add one.'
+        : 'Nothing owed. It is only here in case you fancy filling a gap.';
+      byId('shortcard').hidden = false;
+    }
+  }
+
+  function watch(){ if(!watching) watching = setInterval(recheck, 30000) }
+  function stopWatching(){ if(watching){ clearInterval(watching); watching = null } }
+  function recheck(){
+    if(document.hidden) return;
+    ask().then(apply).catch(function(){});
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && watching) recheck();
+  });
+
+  ask().then(apply).catch(function(){
+    byId('lede').textContent =
+      'This page could not load. Check the signal. It keeps trying on its own, ' +
+      'so you can leave it open.';
+    watch();
+  });
+})();
+</script>
+</body>
+</html>

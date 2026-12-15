@@ -483,8 +483,8 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     if(!state.open){
       byId('shutline').textContent =
         'The wheel opens on ' + (state.opensOn || 'the fifteenth of December') +
-        '. Everybody has to be on it before a single name comes out. Leave this ' +
-        'page open and it will start by itself.';
+        '. It makes one draw for all the children at once, which is why it ' +
+        'waits. Leave this page open and it will start by itself.';
       show('shut');
       watch();
       return;
