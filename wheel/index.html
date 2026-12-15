@@ -325,9 +325,17 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     me = k;
     /* Your own name and your brothers and sisters are not on your wheel,
        because the draw can never land on them. Showing a name that cannot
-       win would be a lie dressed up as a chance. */
+       win would be a lie dressed up as a chance.
+
+       Nor is a child somebody is already buying for. She comes off the
+       wheel as soon as her giver has spun, so what is left turning is only
+       what could really come up. Your own receiver is always still there:
+       each child has exactly one giver, so if you have not spun, nobody has
+       taken yours. */
     segs = KIDS.filter(function(o){
-      return o.slug !== k.slug && !(o.household && o.household === k.household);
+      return o.slug !== k.slug &&
+             !o.taken &&
+             !(o.household && o.household === k.household);
     }).map(function(o){ return o.name });
 
     if(segs.length === 0){
@@ -400,6 +408,13 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
           drawNames();
           show('done');
           turning = false;
+          /* Ask again, so that the next child on this same phone gets a
+             wheel with the one just taken already off it. A failure here
+             changes nothing: the server is the one that decides, and it
+             would simply be a slightly staler wheel. */
+          ask().then(function(st){
+            if(st && !st.badKey){ KIDS = st.children || KIDS; MINE = st.mine || MINE; drawNames() }
+          }).catch(function(){});
         }
         w.addEventListener('transitionend', function(e){
           if(e.propertyName === 'transform') reveal();
@@ -483,8 +498,9 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     if(!state.open){
       byId('shutline').textContent =
         'The wheel opens on ' + (state.opensOn || 'the fifteenth of December') +
-        '. It makes one draw for all the children at once, which is why it ' +
-        'waits. Leave this page open and it will start by itself.';
+        '. It pairs every child in one go the first time somebody spins, so ' +
+        'it waits until all the families have replied. Leave this page open ' +
+        'and it will start by itself.';
       show('shut');
       watch();
       return;

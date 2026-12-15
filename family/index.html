@@ -207,9 +207,10 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
         p.textContent = 'The wheel opens at 10';
         slot.appendChild(p);
         byId('wheelnote').textContent =
-          'It makes one draw for all the children at once, which is why it ' +
-          'waits for 10. Leave this page open and the button turns gold by ' +
-          'itself, with nothing to tap and nothing to refresh.';
+          'It pairs every child in one go the first time somebody spins, so ' +
+          'it waits until all the families have replied. Leave this page open ' +
+          'and the button turns gold by itself, with nothing to tap and ' +
+          'nothing to refresh.';
         watch();
       }
       byId('kidcard').hidden = false;
