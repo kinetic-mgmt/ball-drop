@@ -96,8 +96,13 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
   <p class="lede" id="lede">Finding your page.</p>
 
   <section class="card" id="youcard" hidden>
-    <h2>Your night</h2>
+    <h2 id="youtitle">Your night</h2>
     <div class="rows" id="yourows"></div>
+  </section>
+
+  <section class="card" id="boardcard" hidden>
+    <h2>The table</h2>
+    <div class="rows" id="boardrows"></div>
   </section>
 
   <section class="card" id="kidcard" hidden>
@@ -157,7 +162,27 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 
     /* Your night */
     var yr = byId('yourows'); yr.textContent = '';
-    if(s.going === 'yes'){
+
+    /* The host's page is the night itself, because his household was never
+       on the guest list and would otherwise be one child and a button. */
+    if(s.host && s.party){
+      var p = s.party;
+      byId('youtitle').textContent = 'The night';
+      byId('lede').textContent = 'Everything for the thirty first, in one place.';
+      row(yr, 'Coming', p.adults + ' grown ups and ' + p.kids + ' children, plus us');
+      row(yr, 'Houses', p.housesIn + ' in, ' + p.housesOut + ' out' +
+        (p.housesSilent ? ', ' + p.housesSilent + ' never replied' : ''));
+      row(yr, 'Wheel', p.wheelDrawn + ' of ' + p.wheelTotal + ' children have spun');
+      byId('youcard').hidden = false;
+
+      var br = byId('boardrows'); br.textContent = '';
+      if(p.board.length){
+        p.board.forEach(function(d){ row(br, d.label, d.dish + ' \u2014 ' + d.by) });
+      } else {
+        row(br, 'Claimed', 'Nothing yet');
+      }
+      byId('boardcard').hidden = false;
+    } else if(s.going === 'yes'){
       byId('lede').textContent = 'You are in. Here is everything in one place.';
       var who = [];
       if(s.adults) who.push(s.adults + (s.adults === 1 ? ' grown up' : ' grown ups'));
@@ -217,7 +242,7 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
     }
 
     /* Where the table still needs help */
-    if(s.going === 'yes' && s.short && s.short.length){
+    if((s.host || s.going === 'yes') && s.short && s.short.length){
       var sr = byId('shortrows'); sr.textContent = '';
       s.short.forEach(function(k){
         row(sr, k.label, k.left + (k.left === 1 ? ' opening' : ' openings'));
