@@ -189,6 +189,24 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
      and no child's real name is touched.
      ------------------------------------------------------------------ */
   var DEMO = /(^|[#&])demo\b/.test(location.hash);
+
+  /* The key the family's own link carries.
+
+     It is not a password and it is not secret from the family holding it.
+     It says which household this phone belongs to, and that is enough to
+     stop the two things that worried us: one family reading another
+     family's present, and a phone spending a child's single turn for her
+     before she has sat down with it.
+
+     A page with no key can still watch the wheel open. It just cannot spin
+     anybody. */
+  var KEY = (function(){
+    var m = location.search.match(/[?&]k=([A-Za-z0-9]+)/);
+    return m ? m[1] : '';
+  })();
+
+  /* Everybody, for the wedges. Then only ours, for the names to press. */
+  var MINE = [];
   var DEMO_KIDS = [
     {slug:'d1', name:'Ivy',    household:'one'},
     {slug:'d2', name:'Theo',   household:'one'},
@@ -238,7 +256,9 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   /* ---------- the list of children ---------- */
   function drawNames(){
     var host = byId('names'); host.textContent = '';
-    KIDS.forEach(function(k){
+    /* Only this family's children. The others are still on the wheel as
+       wedges, they are simply not ours to press. */
+    MINE.forEach(function(k){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'name' + (k.drawn ? ' done' : '');
@@ -337,7 +357,8 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     byId('go').textContent = 'Spinning...';
 
     (DEMO ? demoSpin(me.slug)
-          : fetch(API + '?spin=' + encodeURIComponent(me.slug)).then(function(r){ return r.json() }))
+          : fetch(API + '?spin=' + encodeURIComponent(me.slug) +
+                       '&k=' + encodeURIComponent(KEY)).then(function(r){ return r.json() }))
       .then(function(res){
         if(res.error){ throw new Error(res.error) }
 
@@ -422,10 +443,14 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   var watching = null;
 
   function ask(){
-    return DEMO
-      ? Promise.resolve({ open: true, children: DEMO_KIDS.map(function(k){
-          return { slug:k.slug, name:k.name, household:k.household, drawn:false } }) })
-      : fetch(API + '?wheel=1', {cache:'no-store'}).then(function(r){ return r.json() });
+    if(DEMO){
+      var d = DEMO_KIDS.map(function(k){
+        return { slug:k.slug, name:k.name, household:k.household, drawn:false } });
+      /* A rehearsal belongs to nobody, so every pretend child is pressable. */
+      return Promise.resolve({ open: true, children: d, mine: d, badKey: false });
+    }
+    return fetch(API + '?wheel=1&k=' + encodeURIComponent(KEY), {cache:'no-store'})
+      .then(function(r){ return r.json() });
   }
 
   function watch(){ if(!watching && !DEMO) watching = setInterval(recheck, 30000); }
@@ -441,6 +466,20 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   function apply(state){
     if(DEMO) byId('rehearsal').hidden = false;
     KIDS = state.children || [];
+    MINE = state.mine || [];
+
+    /* Say this before anything about the clock. A family on the wrong link
+       needs to text Craig now, not find out at ten. */
+    if(state.badKey){
+      byId('shutline').textContent =
+        'This page needs the link Craig texted your family. Every family has ' +
+        'their own, which is how the wheel knows to show your children and ' +
+        'nobody else\u2019s. Text Craig and he will send yours.';
+      stopWatching();
+      show('shut');
+      return;
+    }
+
     if(!state.open){
       byId('shutline').textContent =
         'The wheel opens on ' + (state.opensOn || 'the fifteenth of December') +
@@ -456,6 +495,13 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
         'page open and it will start by itself.';
       show('shut');
       watch();
+      return;
+    }
+    if(MINE.length === 0){
+      byId('shutline').textContent =
+        'This link has no children on it. Text Craig and he will sort it out.';
+      stopWatching();
+      show('shut');
       return;
     }
     stopWatching();
