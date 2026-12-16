@@ -75,6 +75,10 @@ h1{font-family:var(--display);font-size:clamp(1.9rem,8vw,2.7rem);line-height:1.0
 .kid.done{border-color:var(--jade);color:var(--dim)}
 .kid i{display:block;font:300 .58rem/1.4 var(--body);letter-spacing:.18em;
   text-transform:uppercase;color:var(--jade);font-style:normal}
+.kid em{display:block;font:400 1.02rem/1.3 var(--display);font-style:normal;
+  color:var(--gold);margin-top:3px}
+.kid u{display:block;font:300 .54rem/1.4 var(--body);letter-spacing:.18em;
+  text-transform:uppercase;color:var(--faint);text-decoration:none}
 a.go{display:block;width:100%;text-align:center;text-decoration:none;
   background:var(--gold);color:#13100A;border:1px solid var(--gold);border-radius:3px;
   font:500 .78rem var(--body);letter-spacing:.24em;text-transform:uppercase;
@@ -207,7 +211,16 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
         var d = document.createElement('div');
         d.className = 'kid' + (k.drawn ? ' done' : '');
         d.appendChild(document.createTextNode(k.name));
-        if(k.drawn){
+        if(k.givesTo){
+          /* Written down so nobody has to spin again to remember. It is the
+             same name the child already saw, and only this family's
+             children appear here. */
+          var u = document.createElement('u');
+          u.textContent = 'is buying for';
+          var em = document.createElement('em');
+          em.textContent = k.givesTo;
+          d.appendChild(u); d.appendChild(em);
+        } else if(k.drawn){
           var i = document.createElement('i');
           i.textContent = 'Already spun';
           d.appendChild(i);
@@ -215,16 +228,19 @@ a.go:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
         kh.appendChild(d);
       });
 
+      var allDrawn = s.children.every(function(k){ return k.drawn });
       var slot = byId('wheelslot'); slot.textContent = '';
       if(s.wheelOpen){
         var a = document.createElement('a');
         a.className = 'go';
         a.href = '../wheel/?k=' + encodeURIComponent(KEY);
-        a.textContent = 'Go to the wheel';
+        a.textContent = allDrawn ? 'Back to the wheel' : 'Go to the wheel';
         slot.appendChild(a);
-        byId('wheelnote').textContent =
-          'One spin each. It saves the moment it stops, and tapping again ' +
-          'shows the same name, never a new one.';
+        byId('wheelnote').textContent = allDrawn
+          ? 'Everybody here has spun, and their names are above, so nobody ' +
+            'has to do it again. Keep them secret from the other children.'
+          : 'One spin each. It saves the moment it stops, and tapping again ' +
+            'shows the same name, never a new one.';
         stopWatching();
       } else {
         var p = document.createElement('div');
