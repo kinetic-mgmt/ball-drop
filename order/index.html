@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Turn Order</title>
+<meta name="description" content="Dirty Santa at Deck the Ball Drop. Six grown ups, six numbers, one spin each.">
+<meta name="theme-color" content="#05100C">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* The grown ups' half of Deck the Ball Drop, in the same emerald and gold as
+   the invitation and the children's wheel.
+
+   Everything here happens on ONE phone, Craig's, passed around the room. So
+   there is no server and no key: the numbers already taken live in this
+   browser's own storage, which means a reload, a locked screen or a dropped
+   signal loses nothing. The wheel only ever shows the numbers still free, so
+   the theatre and the truth are the same thing. */
+:root{
+  --emerald:#05100C; --emerald2:#081811; --emerald3:#0C2219;
+  --hair:#2E4238; --cream:#F4EFE3;
+  --gold:#D9B778; --gold2:#F2DCA8; --gold3:#9A7C44;
+  --jade:#4F8F6C; --dim:#9FA79A; --faint:#6E7668;
+  --display:"Bodoni Moda",Didot,Georgia,"Times New Roman",serif;
+  --body:Jost,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:
+    radial-gradient(130% 80% at 50% 0%,rgba(217,183,120,.08) 0%,transparent 60%),
+    var(--emerald);
+  color:var(--cream);font:300 17px/1.6 var(--body);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;
+  padding-left:max(18px,env(safe-area-inset-left,0px));
+  padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-block:calc(26px + env(safe-area-inset-top,0px)) calc(44px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+h1,h2{margin:0;font-weight:400;text-wrap:balance}
+p{margin:0}
+.sc{font:500 .66rem/1.2 var(--body);letter-spacing:.34em;text-transform:uppercase;
+  color:var(--gold3)}
+.foil{background-image:linear-gradient(104deg,#A9854A 0%,#D9B778 18%,#F7E6BE 38%,
+    #D9B778 56%,#B9924F 74%,#EBD49E 92%,#C9A260 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .foil{background-image:none;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+}
+h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
+.lede{color:var(--dim);max-width:36ch;font-size:.98rem}
+.fleuron{display:flex;align-items:center;gap:13px;justify-content:center;width:100%;max-width:230px}
+.fleuron i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold3))}
+.fleuron i:last-child{background:linear-gradient(90deg,var(--gold3),transparent)}
+.fleuron s{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);
+  flex:0 0 auto;text-decoration:none}
+
+.names{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%}
+@media (min-width:460px){.names{grid-template-columns:repeat(3,1fr)}}
+.name{background:var(--emerald3);border:1px solid var(--hair);border-radius:3px;
+  color:var(--cream);font:400 1.12rem var(--display);padding:20px 8px;cursor:pointer;
+  display:flex;flex-direction:column;gap:5px;align-items:center;min-width:0;
+  word-break:break-word}
+.name span{font:300 .64rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--faint)}
+.name.done{border-color:var(--jade);color:var(--dim)}
+.name.done span{color:var(--jade)}
+.name:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.stage{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin-top:4px}
+.pointer{position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:3}
+.wheel{width:100%;height:100%;display:block;
+  transform:rotate(0deg);transform-origin:50% 50%;
+  filter:drop-shadow(0 16px 36px rgba(0,0,0,.55))}
+.wheel.turning{transition:transform 9s cubic-bezier(.12,.66,.08,1)}
+@media (prefers-reduced-motion: reduce){
+  .wheel.turning{transition:transform .5s ease-out}
+}
+.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:62px;height:62px;border-radius:50%;background:var(--emerald);
+  border:1px solid var(--gold3);display:flex;align-items:center;justify-content:center;
+  z-index:2}
+.hub b{font:400 1.5rem var(--display);color:var(--gold)}
+
+.btn{appearance:none;border:1px solid var(--gold3);background:var(--emerald3);
+  color:var(--gold2);font:500 .78rem var(--body);letter-spacing:.2em;
+  text-transform:uppercase;padding:18px 30px;border-radius:3px;cursor:pointer;
+  width:100%;max-width:330px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.quiet{border-color:var(--hair);color:var(--dim);background:transparent;
+  padding:13px 20px;letter-spacing:.14em}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.answer{border:1px solid var(--hair);background:var(--emerald2);border-radius:3px;
+  padding:30px 22px;width:100%;display:flex;flex-direction:column;gap:9px;align-items:center}
+.got{font-family:var(--display);font-size:clamp(4.2rem,24vw,6.4rem);line-height:1}
+.meaning{font-family:var(--display);font-size:1.35rem;color:var(--cream)}
+.note{color:var(--dim);font-size:.92rem;max-width:34ch}
+.saved{font:500 .62rem var(--body);letter-spacing:.24em;text-transform:uppercase;
+  color:var(--jade)}
+
+.rules{border:1px solid var(--hair);border-radius:3px;padding:20px 22px;width:100%;
+  display:flex;flex-direction:column;gap:7px;text-align:left}
+.rules p{font-size:.92rem;color:var(--dim)}
+.rules b{color:var(--cream);font-weight:400}
+
+.final{width:100%;display:flex;flex-direction:column;gap:0;
+  border:1px solid var(--hair);border-radius:3px;overflow:hidden}
+.final div{display:flex;align-items:baseline;gap:14px;padding:13px 18px;
+  border-bottom:1px solid var(--hair);text-align:left}
+.final div:last-child{border-bottom:0}
+.final u{text-decoration:none;font:400 1.3rem var(--display);color:var(--gold);
+  min-width:1.4em}
+.final em{font-style:normal;font-size:1.02rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="sc">Deck the Ball Drop</p>
+  <h1 class="foil">The Turn Order</h1>
+  <div class="fleuron"><i></i><s></s><i></i></div>
+
+  <!-- step one, who is spinning -->
+  <section id="pick" style="width:100%;display:flex;flex-direction:column;gap:20px;align-items:center">
+    <p class="lede">Six of us, six numbers. Press your name, spin once, and that is your place in the running order.</p>
+    <div class="names" id="names"></div>
+    <div class="rules">
+      <p><b>Dirty Santa.</b> Fifteen to twenty five dollars, and leave it unlabelled.</p>
+      <p>A gift is <b>frozen after two steals</b> and cannot be taken again.</p>
+      <p>Whoever draws <b>number one</b> takes anything in the room as the last move of the night.</p>
+    </div>
+    <button class="btn quiet" id="reset" hidden>Start over</button>
+  </section>
+
+  <!-- step two, the wheel -->
+  <section id="spin" hidden style="width:100%;display:flex;flex-direction:column;gap:22px;align-items:center">
+    <p class="sc" id="whoami">Spinning</p>
+    <div class="stage">
+      <svg class="pointer" width="30" height="24" viewBox="0 0 30 24" aria-hidden="true">
+        <path d="M15 23 L3 2 L27 2 Z" fill="#F2DCA8" stroke="#9A7C44" stroke-width="1"/>
+      </svg>
+      <svg class="wheel" id="wheel" viewBox="0 0 400 400" role="img" aria-label="A wheel of the numbers still free"></svg>
+      <div class="hub"><b>R</b></div>
+    </div>
+    <button class="btn" id="go">Spin the wheel</button>
+    <button class="btn quiet" id="back">That is not me</button>
+  </section>
+
+  <!-- step three, the answer -->
+  <section id="done" hidden style="width:100%;display:flex;flex-direction:column;gap:22px;align-items:center">
+    <div class="answer">
+      <p class="sc" id="whose">You go</p>
+      <p class="got foil" id="got"></p>
+      <p class="meaning" id="meaning"></p>
+      <p class="saved">Saved</p>
+      <p class="note" id="donenote"></p>
+    </div>
+    <button class="btn quiet" id="next">Pass the phone on</button>
+  </section>
+
+  <!-- step four, everyone has a number -->
+  <section id="all" hidden style="width:100%;display:flex;flex-direction:column;gap:20px;align-items:center">
+    <p class="sc">The running order</p>
+    <div class="final" id="finallist"></div>
+    <p class="note">Number one opens the first gift, and closes the night by taking whatever they like.</p>
+    <button class="btn quiet" id="reset2">Start over</button>
+  </section>
+
+</div>
+<script>
+(function(){
+  'use strict';
+
+  var PEOPLE = ['Mr. Rogers','Asha','Darren','Gaige','Mason','Melanie'];
+  var KEY = 'dtbd-turn-order-v1';
+  var ORDINAL = ['','first','second','third','fourth','fifth','sixth'];
+
+  var taken = {};     /* name -> number */
+  var me = null;      /* the name currently spinning */
+  var segs = [];      /* the numbers on the wheel right now */
+  var spun = 0;
+  var turning = false;
+  var armed = false;  /* the start over button needs two presses */
+
+  function byId(id){ return document.getElementById(id) }
+
+  /* Storage can throw in a private window, and a party is no place to find
+     that out. Everything below treats a failure as simply no memory. */
+  function load(){
+    try{
+      var raw = window.localStorage.getItem(KEY);
+      taken = raw ? JSON.parse(raw) : {};
+      if(!taken || typeof taken !== 'object') taken = {};
+    }catch(e){ taken = {} }
+  }
+  function save(){
+    try{ window.localStorage.setItem(KEY, JSON.stringify(taken)) }catch(e){}
+  }
+
+  function numbersLeft(){
+    var used = {}, out = [], i;
+    for(var k in taken){ if(Object.prototype.hasOwnProperty.call(taken,k)) used[taken[k]] = true }
+    for(i = 1; i <= PEOPLE.length; i++){ if(!used[i]) out.push(i) }
+    return out;
+  }
+
+  function show(which){
+    ['pick','spin','done','all'].forEach(function(id){ byId(id).hidden = (id !== which) });
+  }
+
+  /* ---------- the list of names ---------- */
+  function drawNames(){
+    var box = byId('names');
+    box.innerHTML = '';
+    PEOPLE.forEach(function(nm){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'name' + (taken[nm] ? ' done' : '');
+      var big = document.createElement('strong');
+      big.style.fontWeight = '400';
+      big.textContent = nm;
+      var sub = document.createElement('span');
+      sub.textContent = taken[nm] ? 'number ' + taken[nm] : 'not yet';
+      b.appendChild(big); b.appendChild(sub);
+      b.addEventListener('click', function(){ choose(nm) });
+      box.appendChild(b);
+    });
+    byId('reset').hidden = !Object.keys(taken).length;
+    armed = false;
+    byId('reset').textContent = 'Start over';
+  }
+
+  function drawFinal(){
+    var box = byId('finallist');
+    box.innerHTML = '';
+    var rows = PEOPLE.slice().sort(function(a,b){ return taken[a] - taken[b] });
+    rows.forEach(function(nm){
+      var d = document.createElement('div');
+      var u = document.createElement('u'); u.textContent = taken[nm];
+      var em = document.createElement('em'); em.textContent = nm;
+      d.appendChild(u); d.appendChild(em);
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- the wheel face ---------- */
+  function wedge(cx, cy, r, a0, a1){
+    var rad = Math.PI / 180;
+    var x0 = cx + r * Math.cos(a0 * rad), y0 = cy + r * Math.sin(a0 * rad);
+    var x1 = cx + r * Math.cos(a1 * rad), y1 = cy + r * Math.sin(a1 * rad);
+    var big = (a1 - a0) > 180 ? 1 : 0;
+    return 'M' + cx + ' ' + cy + ' L' + x0 + ' ' + y0 +
+           ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + x1 + ' ' + y1 + ' Z';
+  }
+
+  function buildWheel(){
+    var svg = byId('wheel');
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var NS = 'http://www.w3.org/2000/svg';
+    var n = segs.length, step = 360 / n, cx = 200, cy = 200, r = 192;
+
+    var ring = document.createElementNS(NS,'circle');
+    ring.setAttribute('cx',cx); ring.setAttribute('cy',cy); ring.setAttribute('r',r+4);
+    ring.setAttribute('fill','none'); ring.setAttribute('stroke','#9A7C44');
+    ring.setAttribute('stroke-width','1.5');
+    svg.appendChild(ring);
+
+    segs.forEach(function(num, i){
+      /* -90 puts segment zero's leading edge at the top, under the pointer */
+      var a0 = i * step - 90, a1 = a0 + step;
+      var path = document.createElementNS(NS,'path');
+      path.setAttribute('d', wedge(cx, cy, r, a0, a1));
+      path.setAttribute('fill', i % 2 ? '#0C2219' : '#102A1F');
+      path.setAttribute('stroke', '#2E4238');
+      path.setAttribute('stroke-width', '1');
+      svg.appendChild(path);
+
+      var mid = a0 + step / 2;
+      var tx = cx + r * 0.62 * Math.cos(mid * Math.PI / 180);
+      var ty = cy + r * 0.62 * Math.sin(mid * Math.PI / 180);
+      var t = document.createElementNS(NS,'text');
+      t.setAttribute('x', tx); t.setAttribute('y', ty);
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('dominant-baseline','middle');
+      t.setAttribute('fill','#F4EFE3');
+      t.setAttribute('font-family','Bodoni Moda, Didot, Georgia, serif');
+      t.setAttribute('font-size','46');
+      t.setAttribute('transform','rotate(' + (mid + 90) + ' ' + tx + ' ' + ty + ')');
+      t.textContent = num;
+      svg.appendChild(t);
+    });
+  }
+
+  /* ---------- choosing yourself ---------- */
+  function choose(nm){
+    if(turning) return;
+    if(taken[nm]){
+      /* Already spun. Show them their number again rather than refusing. */
+      me = nm;
+      paintAnswer(taken[nm], true);
+      show('done');
+      return;
+    }
+    me = nm;
+    byId('whoami').textContent = nm;
+    segs = numbersLeft();
+    buildWheel();
+    var w = byId('wheel');
+    /* setAttribute, not className. On an SVG element className is a read only
+       SVGAnimatedString, so assigning a string does nothing and throws
+       nothing either, and the wheel silently stops animating. */
+    w.setAttribute('class','wheel');
+    w.style.transform = 'rotate(' + (spun * 360) + 'deg)';
+    byId('go').disabled = false;
+    byId('go').textContent = 'Spin the wheel';
+    show('spin');
+  }
+
+  function paintAnswer(num, again){
+    byId('got').textContent = num;
+    byId('meaning').textContent = num === 1 ? 'You open the first gift'
+      : (num === PEOPLE.length ? 'You go last, and you get the best view'
+                               : 'You go ' + ORDINAL[num]);
+    byId('donenote').textContent = again
+      ? 'You spun already, so this is the same number. It does not change.'
+      : (num === 1
+          ? 'And the last move of the night is yours: take anything in the room.'
+          : 'Remember it, then hand the phone to whoever has not gone yet.');
+  }
+
+  /* ---------- the spin ---------- */
+  byId('go').addEventListener('click', function(){
+    if(turning || !me) return;
+    turning = true;
+    byId('go').disabled = true;
+    byId('go').textContent = 'Spinning...';
+
+    var i = Math.floor(Math.random() * segs.length);
+    if(i >= segs.length) i = segs.length - 1;   /* the 1.0 that should never happen */
+    var num = segs[i];
+    var step = 360 / segs.length;
+    /* Ten whole turns, then land the middle of that wedge under the pointer. */
+    spun += 10;
+    var angle = spun * 360 - (i * step + step / 2);
+    var w = byId('wheel');
+    w.setAttribute('class','wheel turning');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ w.style.transform = 'rotate(' + angle + 'deg)' });
+    });
+
+    /* Wait for the wheel itself to stop rather than a number typed in here,
+       so a phone set to limit animation is not left staring at a stopped
+       wheel. The timeout is only a net for a browser that never fires it. */
+    var shown = false;
+    function reveal(){
+      if(shown) return;
+      shown = true;
+      taken[me] = num;
+      save();
+      paintAnswer(num, false);
+      drawNames();
+      turning = false;
+      if(Object.keys(taken).length === PEOPLE.length){
+        byId('next').textContent = 'See the running order';
+      } else {
+        byId('next').textContent = 'Pass the phone on';
+      }
+      show('done');
+    }
+    w.addEventListener('transitionend', function(e){
+      if(e.propertyName === 'transform') reveal();
+    }, { once: true });
+    setTimeout(reveal, 11000);
+  });
+
+  byId('back').addEventListener('click', function(){
+    if(turning) return;
+    me = null;
+    show('pick');
+  });
+
+  byId('next').addEventListener('click', function(){
+    if(Object.keys(taken).length === PEOPLE.length){ drawFinal(); show('all') }
+    else { me = null; show('pick') }
+  });
+
+  function wipe(){
+    taken = {};
+    save();
+    spun = 0;
+    me = null;
+    drawNames();
+    show('pick');
+  }
+
+  /* Two presses, because one stray thumb should not undo the room. */
+  byId('reset').addEventListener('click', function(){
+    if(!armed){ armed = true; this.textContent = 'Press again to clear every number'; return }
+    wipe();
+  });
+  byId('reset2').addEventListener('click', function(){ wipe() });
+
+  load();
+  drawNames();
+  if(Object.keys(taken).length === PEOPLE.length){ drawFinal(); show('all') }
+  else show('pick');
+})();
+</script>
+</body>
+</html>
