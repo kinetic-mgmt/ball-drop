@@ -339,6 +339,14 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   byId('go').addEventListener('click', function(){
     if(turning || !me) return;
     turning = true;
+    /* Whose spin this is, captured NOW. The reveal below can land late: a
+       phone that locks, or a tab that goes to the background, freezes
+       requestAnimationFrame, so transitionend never arrives and the safety
+       timeout does the revealing seconds later. By then somebody may have
+       pressed "that is not me" or passed the phone on, which clears `me`,
+       and the number would be written against nobody. Found in testing on
+       2026-12-31, hours before the party. */
+    var who = me;
     byId('go').disabled = true;
     byId('go').textContent = 'Spinning...';
 
@@ -362,7 +370,10 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     function reveal(){
       if(shown) return;
       shown = true;
-      taken[me] = num;
+      /* If this person somehow already has a number, keep it. One number
+         each, and the first answer is the real one. */
+      if(taken[who]){ turning = false; paintAnswer(taken[who], true); show('done'); return }
+      taken[who] = num;
       save();
       paintAnswer(num, false);
       drawNames();
