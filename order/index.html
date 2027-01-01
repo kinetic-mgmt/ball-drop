@@ -133,8 +133,9 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     <div class="names" id="names"></div>
     <div class="rules">
       <p><b>Dirty Santa.</b> Fifteen to twenty five dollars, and leave it unlabelled.</p>
-      <p>A gift is <b>frozen after two steals</b> and cannot be taken again.</p>
-      <p>Whoever draws <b>number one</b> takes anything in the room as the last move of the night.</p>
+      <p>The whole night runs by these numbers, in order.</p>
+      <p>Every gift gets <b>three touches, and the opening is the first</b>. So it can be stolen twice, and then it is frozen.</p>
+      <p><b>Number one</b> closes the night and can take anything in the room, frozen or not.</p>
     </div>
     <button class="btn quiet" id="reset" hidden>Start over</button>
   </section>
@@ -169,7 +170,7 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
   <section id="all" hidden style="width:100%;display:flex;flex-direction:column;gap:20px;align-items:center">
     <p class="sc">The running order</p>
     <div class="final" id="finallist"></div>
-    <p class="note">Number one opens the first gift, and closes the night by taking whatever they like.</p>
+    <p class="note">Number one opens the first gift, then closes the night by taking anything in the room, frozen or not.</p>
     <button class="btn quiet" id="reset2">Start over</button>
   </section>
 
@@ -331,7 +332,7 @@ h1{font-family:var(--display);font-size:clamp(2rem,9vw,2.9rem);line-height:1.04}
     byId('donenote').textContent = again
       ? 'You spun already, so this is the same number. It does not change.'
       : (num === 1
-          ? 'And the last move of the night is yours: take anything in the room.'
+          ? 'You also close the night: the last move is yours, and you can take anything in the room, frozen or not.'
           : 'Remember it, then hand the phone to whoever has not gone yet.');
   }
 
